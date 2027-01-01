@@ -2,7 +2,6 @@ import {
   AlertCircle,
   Archive,
   Download,
-  Eye,
   Loader2,
   Trash2,
 } from 'lucide-react';
@@ -23,7 +22,6 @@ interface QueueListProps {
   jobs: ImageJob[];
   settings: CompressionSettings;
   onOverrideFormat: (id: string, format: 'inherit' | OutputFormatChoice) => void;
-  onInspect: (id: string) => void;
   onDownloadOne: (job: ImageJob) => void;
   onDownloadAll: () => void;
   onRemoveOne: (id: string) => void;
@@ -35,7 +33,6 @@ export function QueueList({
   jobs,
   settings,
   onOverrideFormat,
-  onInspect,
   onDownloadOne,
   onDownloadAll,
   onRemoveOne,
@@ -128,7 +125,7 @@ export function QueueList({
 
       {/* High-Density Queue Table */}
       <div className="overflow-hidden rounded-xl border border-[#E2E6EC] bg-[#FFFFFF] dark:border-[#232834] dark:bg-[#14171F]">
-        <div className="hidden grid-cols-[minmax(0,1.6fr)_150px_190px_110px_136px] items-center gap-4 border-b border-[#E2E6EC] bg-[#F8F9FA] px-4 py-2.5 text-xs font-medium text-[#64748B] md:grid dark:border-[#232834] dark:bg-[#10131A] dark:text-[#94A3B8]">
+        <div className="hidden grid-cols-[minmax(0,1.6fr)_150px_190px_110px_96px] items-center gap-4 border-b border-[#E2E6EC] bg-[#F8F9FA] px-4 py-2.5 text-xs font-medium text-[#64748B] md:grid dark:border-[#232834] dark:bg-[#10131A] dark:text-[#94A3B8]">
           <span>Image</span>
           <span>Target format</span>
           <span className="text-right">Size</span>
@@ -150,17 +147,11 @@ export function QueueList({
             return (
               <li
                 key={job.id}
-                className="grid grid-cols-1 items-center gap-3 px-4 py-3 transition-colors hover:bg-[#F8F9FA]/80 md:grid-cols-[minmax(0,1.6fr)_150px_190px_110px_136px] md:gap-4 dark:hover:bg-[#1A1F2B]/60"
+                className="grid grid-cols-1 items-center gap-3 px-4 py-3 transition-colors hover:bg-[#F8F9FA]/80 md:grid-cols-[minmax(0,1.6fr)_150px_190px_110px_96px] md:gap-4 dark:hover:bg-[#1A1F2B]/60"
               >
                 {/* Thumbnail + File Info */}
                 <div className="flex min-w-0 items-center gap-3">
-                  <button
-                    type="button"
-                    onClick={() => job.status === 'done' && onInspect(job.id)}
-                    disabled={job.status !== 'done'}
-                    title={job.status === 'done' ? 'Inspect before & after' : undefined}
-                    className="checkerboard-light relative h-12 w-12 shrink-0 overflow-hidden rounded-lg border border-[#E2E6EC] focus-visible:outline-2 focus-visible:outline-[#2563EB] dark:border-[#2B3242]"
-                  >
+                  <div className="checkerboard-light relative h-12 w-12 shrink-0 overflow-hidden rounded-lg border border-[#E2E6EC] dark:border-[#2B3242]">
                     {job.originalUrl && (
                       <img
                         src={job.outputPreviewUrl || job.outputUrl || job.originalUrl}
@@ -169,7 +160,7 @@ export function QueueList({
                         className="h-full w-full object-cover"
                       />
                     )}
-                  </button>
+                  </div>
 
                   <div className="min-w-0 flex-1">
                     <p
@@ -301,16 +292,6 @@ export function QueueList({
 
                 {/* Row Actions */}
                 <div className="flex items-center justify-end gap-1">
-                  <button
-                    type="button"
-                    onClick={() => onInspect(job.id)}
-                    disabled={job.status !== 'done'}
-                    title="Inspect before & after"
-                    className="inline-flex items-center gap-1 rounded-md px-2.5 py-1.5 text-xs font-medium text-[#475569] transition-colors hover:bg-[#EDF1F7] hover:text-[#111827] disabled:opacity-40 whitespace-nowrap shrink-0 dark:text-[#CBD5E1] dark:hover:bg-[#232834]"
-                  >
-                    <Eye className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span className="md:sr-only">Compare</span>
-                  </button>
                   <button
                     type="button"
                     onClick={() => onDownloadOne(job)}

@@ -4,10 +4,8 @@
  */
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { CompareView } from './components/CompareView';
 import { DropZone } from './components/DropZone';
-import { FormatsMatrix } from './components/FormatsMatrix';
-import { Header, type AppView } from './components/Header';
+import { Header } from './components/Header';
 import { QueueList } from './components/QueueList';
 import { SettingsSidebar } from './components/SettingsSidebar';
 import {
@@ -74,10 +72,8 @@ function revokeJobOutputUrls(job: ImageJob): void {
 }
 
 export default function App() {
-  const [activeView, setActiveView] = useState<AppView>('workspace');
   const [settings, setSettings] = useState<CompressionSettings>(DEFAULT_SETTINGS);
   const [jobs, setJobs] = useState<ImageJob[]>([]);
-  const [selectedCompareId, setSelectedCompareId] = useState<string | null>(null);
   const [capabilities, setCapabilities] =
     useState<CodecCapabilityMap>(INITIAL_CAPABILITIES);
   const [isLoadingSamples, setIsLoadingSamples] = useState(false);
@@ -261,9 +257,6 @@ export default function App() {
       );
 
       setJobs((prev) => [...prev, ...prepared]);
-      if (!selectedCompareId && prepared[0]) {
-        setSelectedCompareId(prepared[0].id);
-      }
 
       // Process sequentially in small batches to keep UI responsive
       const currentSettings = settingsRef.current;
@@ -271,7 +264,7 @@ export default function App() {
         await runCompressionForJob(job.id, job.file, 'inherit', currentSettings);
       }
     },
-    [runCompressionForJob, selectedCompareId]
+    [runCompressionForJob]
   );
 
   // Re-compress all existing jobs cleanly whenever global settings change (debounced 180ms)
@@ -323,7 +316,6 @@ export default function App() {
       }
       if (files.length > 0) {
         e.preventDefault();
-        setActiveView('workspace');
         void handleAddFiles(files);
       }
     };
@@ -358,7 +350,6 @@ export default function App() {
       setWindowDragActive(false);
       const files = Array.from(e.dataTransfer.files);
       if (files.length > 0) {
-        setActiveView('workspace');
         void handleAddFiles(files);
       }
     };
@@ -421,11 +412,6 @@ export default function App() {
     [runCompressionForJob]
   );
 
-  const handleInspect = useCallback((jobId: string) => {
-    setSelectedCompareId(jobId);
-    setActiveView('compare');
-  }, []);
-
   const handleDownloadOne = useCallback((job: ImageJob) => {
     if (job.outputBlob && job.outputFilename) {
       downloadBlob(job.outputBlob, job.outputFilename);
@@ -450,11 +436,7 @@ export default function App() {
       }
       decodedCacheRef.current.delete(jobId);
       runGenerationRef.current.delete(jobId);
-      const remaining = prev.filter((j) => j.id !== jobId);
-      setSelectedCompareId((curr) =>
-        curr === jobId ? (remaining[0]?.id ?? null) : curr
-      );
-      return remaining;
+      return prev.filter((j) => j.id !== jobId);
     });
   }, []);
 
@@ -466,7 +448,6 @@ export default function App() {
     decodedCacheRef.current.clear();
     runGenerationRef.current.clear();
     setJobs([]);
-    setSelectedCompareId(null);
   }, []);
 
   return (
@@ -480,7 +461,6 @@ export default function App() {
         onChange={(e) => {
           const files = Array.from(e.target.files ?? []);
           if (files.length > 0) {
-            setActiveView('workspace');
             void handleAddFiles(files);
           }
           e.target.value = '';
@@ -502,81 +482,47 @@ export default function App() {
         </div>
       )}
 
-      <Header
-        activeView={activeView}
-        onSelectView={setActiveView}
-        onAddImagesClick={handleTriggerFilePicker}
-        jobCount={jobs.length}
-      />
+      <Header onAddImagesClick={handleTriggerFilePicker} />
 
-      {/* Main Studio Shell */}
+      {/* Main Layout */}
       <div className="mx-auto flex w-full max-w-[1440px] flex-1 flex-col lg:flex-row">
-        {activeView !== 'formats' && (
-          <SettingsSidebar
-            settings={settings}
-            onChange={handleUpdateSettings}
-            onReset={handleResetSettings}
-            capabilities={capabilities}
-            isDark={isDark}
-            onToggleTheme={() => setIsDark((d) => !d)}
-          />
-        )}
+        <SettingsSidebar
+          settings={settings}
+          onChange={handleUpdateSettings}
+          onReset={handleResetSettings}
+          capabilities={capabilities}
+          isDark={isDark}
+          onToggleTheme={() => setIsDark((d) => !d)}
+        />
 
         <main className="min-w-0 flex-1 p-4 sm:p-6 lg:p-8">
-          {activeView === 'workspace' && (
-            <>
-              {jobs.length === 0 ? (
-                <DropZone
-                  onFilesSelected={(files) => void handleAddFiles(files)}
-                  onTriggerFilePicker={handleTriggerFilePicker}
-                  onLoadSamples={() => void handleLoadSamples()}
-                  isLoadingSamples={isLoadingSamples}
-                />
-              ) : (
-                <div className="space-y-4">
-                  <QueueList
-                    jobs={jobs}
-                    settings={settings}
-                    onOverrideFormat={handleOverrideFormat}
-                    onInspect={handleInspect}
-                    onDownloadOne={handleDownloadOne}
-                    onDownloadAll={() => void handleDownloadAll()}
-                    onRemoveOne={handleRemoveOne}
-                    onClearAll={handleClearAll}
-                    isZipping={isZipping}
-                  />
-                  <DropZone
-                    compact
-                    onFilesSelected={(files) => void handleAddFiles(files)}
-                    onTriggerFilePicker={handleTriggerFilePicker}
-                    onLoadSamples={() => void handleLoadSamples()}
-                    isLoadingSamples={isLoadingSamples}
-                  />
-                </div>
-              )}
-            </>
-          )}
-
-          {activeView === 'compare' && (
-            <CompareView
-              jobs={jobs}
-              selectedJobId={selectedCompareId}
-              onSelectJob={setSelectedCompareId}
-              onDownloadOne={handleDownloadOne}
-              onBackToWorkspace={() => setActiveView('workspace')}
-              onAddImagesClick={handleTriggerFilePicker}
+          {jobs.length === 0 ? (
+            <DropZone
+              onFilesSelected={(files) => void handleAddFiles(files)}
+              onTriggerFilePicker={handleTriggerFilePicker}
+              onLoadSamples={() => void handleLoadSamples()}
+              isLoadingSamples={isLoadingSamples}
             />
-          )}
-
-          {activeView === 'formats' && (
-            <FormatsMatrix
-              capabilities={capabilities}
-              currentOutputFormat={settings.outputFormat}
-              onSelectTargetFormat={(fmt) => {
-                handleUpdateSettings({ outputFormat: fmt });
-                setActiveView('workspace');
-              }}
-            />
+          ) : (
+            <div className="space-y-4">
+              <QueueList
+                jobs={jobs}
+                settings={settings}
+                onOverrideFormat={handleOverrideFormat}
+                onDownloadOne={handleDownloadOne}
+                onDownloadAll={() => void handleDownloadAll()}
+                onRemoveOne={handleRemoveOne}
+                onClearAll={handleClearAll}
+                isZipping={isZipping}
+              />
+              <DropZone
+                compact
+                onFilesSelected={(files) => void handleAddFiles(files)}
+                onTriggerFilePicker={handleTriggerFilePicker}
+                onLoadSamples={() => void handleLoadSamples()}
+                isLoadingSamples={isLoadingSamples}
+              />
+            </div>
           )}
         </main>
       </div>
