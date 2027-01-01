@@ -1,3 +1,7 @@
+import sampleArchitectureUrl from '../assets/images/sample_architecture_1798768649962.jpg';
+import sampleCeramicUrl from '../assets/images/sample_ceramic_1798768649512.jpg';
+import sampleBotanicalUrl from '../assets/images/sample_botanical_1798768650281.jpg';
+
 /**
  * Generates a realistic mixed-format sample pack (JPEG, PNG, WebP) from our
  * bundled studio photography so users can immediately test same-format default
@@ -6,19 +10,19 @@
 
 const SAMPLE_SOURCES = [
   {
-    url: '/src/assets/images/sample_architecture_1798768649962.jpg',
+    url: sampleArchitectureUrl,
     filename: 'concrete-pavilion.jpg',
     targetMime: 'image/jpeg',
     quality: 0.96,
   },
   {
-    url: '/src/assets/images/sample_ceramic_1798768649512.jpg',
+    url: sampleCeramicUrl,
     filename: 'ceramic-vessel.png',
     targetMime: 'image/png',
     quality: 1.0,
   },
   {
-    url: '/src/assets/images/sample_botanical_1798768650281.jpg',
+    url: sampleBotanicalUrl,
     filename: 'monstera-macro.webp',
     targetMime: 'image/webp',
     quality: 0.96,
